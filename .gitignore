@@ -1,0 +1,162 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+pom.xml.bak
+release.properties
+dependency-reduced-pom.xml
+.flattened-pom.xml
+*.orig
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+bin/
+.factorypath
+
+# Build
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+
+# Gradle
+.gradle/
+build/
+*.gradle
+
+# STS
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# IntelliJ
+*.iml
+*.iws
+*.ipr
+out/
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Netbeans
+nbproject/
+.nb-gradle/
+nbbuild/
+dist/
+nbdist/
+
+# Eclipse
+.eclipse/
+*.launch
+.metadata/
+local.properties
+.cproject
+.pydevproject
+
+# Environment
+.env
+.env.local
+.env.*.local
+.properties
+
+# Logs
+logs/
+*.log
+*.log.*
+log.txt
+
+# Runtime
+tmp/
+temp/
+*.tmp
+*.pid
+
+# Node (if any frontend)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Database
+*.db
+*.sqlite
+*.h2.db
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraformrc
+terraform.rc
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformignore
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+coverage.xml
+*.cover
+.hypothesis/
+jacoco-aggregate/
+*.exec
+*.gcda
+*.gcno
+
+# Testing
+test-results/
+surefire-reports/
+failsafe-reports/
+
+# Spring
+.spring/
+
+# Others
+*.bak
+*.backup
+*.swp
+*.tmp
+**/dist/
+.Rproj.user
+*.sublime-workspace
+*.sublime-project
+debug.log

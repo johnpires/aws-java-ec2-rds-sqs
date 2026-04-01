@@ -1,0 +1,142 @@
+# ============================================
+# Production Profile Configuration
+# Configuração do Perfil de Produção
+# ============================================
+
+spring:
+  # ============================================
+  # JPA Configuration - Production
+  # ============================================
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Nunca alterar schema em produção
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+          fetch_size: 100
+        order_inserts: true
+        order_updates: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        use_sql_comments: false
+        generate_statistics: false
+
+  # ============================================
+  # Datasource Configuration - Production
+  # ============================================
+  datasource:
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 20000
+      leak-detection-threshold: 30000
+
+  # ============================================
+  # Redis Configuration - Production
+  # ============================================
+  redis:
+    timeout: 30000
+    jedis:
+      pool:
+        max-active: 32
+        max-idle: 16
+        min-idle: 8
+
+  # ============================================
+  # Cache Configuration - Production
+  # ============================================
+  cache:
+    redis:
+      time-to-live: 3600000  # 1 hora
+
+  # ============================================
+  # Server Configuration - Production
+  # ============================================
+  server:
+    servlet:
+      session:
+        timeout: 30m
+    tomcat:
+      max-threads: 400
+      min-spare-threads: 20
+      accept-count: 200
+      max-connections: 10000
+
+# ============================================
+# Logging Configuration - Production
+# ============================================
+logging:
+  level:
+    root: WARN
+    com.destinodev: INFO
+    org.springframework: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  file:
+    name: /var/log/ecommerce-api/ecommerce-api.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 10GB
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ============================================
+# Actuator Configuration - Production
+# ============================================
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,info
+  metrics:
+    export:
+      cloudwatch:
+        enabled: true
+        namespace: ecommerce-production
+        batch-size: 100
+        batch-interval: 60000
+
+# ============================================
+# Application Configuration - Production
+# ============================================
+app:
+  profile: production
+
+# ============================================
+# AWS Configuration - Production
+# ============================================
+aws:
+  region: ${AWS_REGION:us-east-1}
+  sqs:
+    endpoint-override: ${SQS_ENDPOINT:}
+    queue-order-events: ${SQS_QUEUE_ORDER_EVENTS:order-events-prod}
+    queue-payment-events: ${SQS_QUEUE_PAYMENT_EVENTS:payment-events-prod}
+    queue-notification-events: ${SQS_QUEUE_NOTIFICATION_EVENTS:notification-events-prod}
+  s3:
+    bucket-products: ${S3_BUCKET_PRODUCTS:ecommerce-products-prod}
+    bucket-invoices: ${S3_BUCKET_INVOICES:ecommerce-invoices-prod}
+  cloudwatch:
+    enabled: true
+
+# ============================================
+# Resilience4j Configuration - Production
+# ============================================
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        failureRateThreshold: 30  # Mais restritivo em produção
+        waitDurationInOpenState: 120000
+  retry:
+    configs:
+      default:
+        maxAttempts: 5
+        waitDuration: 1000

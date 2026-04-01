@@ -1,0 +1,296 @@
+# ============================================
+# Spring Boot Application Configuration
+# Configuração da Aplicação Spring Boot
+# ============================================
+
+spring:
+  application:
+    name: ecommerce-api
+    version: 1.0.0
+
+  # ============================================
+  # Server Configuration
+  # ============================================
+  server:
+    port: ${SERVER_PORT:8080}
+    servlet:
+      context-path: ${SERVER_SERVLET_CONTEXT_PATH:/api/v1}
+    compression:
+      enabled: true
+      min-response-size: 1024
+    shutdown: graceful
+    tomcat:
+      max-threads: 200
+      min-spare-threads: 10
+      accept-count: 100
+      connection-timeout: 20000
+
+  # ============================================
+  # JPA & Hibernate Configuration
+  # ============================================
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
+      use-new-id-generator-mappings: true
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 20
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+    show-sql: false
+    open-in-view: false
+
+  # ============================================
+  # Datasource Configuration
+  # ============================================
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:ecommerce_db}
+    username: ${POSTGRES_USER:ecommerce_user}
+    password: ${POSTGRES_PASSWORD:ecommerce_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      connection-timeout: 30000
+      auto-commit: true
+      leak-detection-threshold: 15000
+
+  # ============================================
+  # Redis Configuration
+  # ============================================
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DATABASE:0}
+    timeout: ${REDIS_TIMEOUT:60000}
+    jedis:
+      pool:
+        max-active: ${REDIS_MAX_POOL_SIZE:8}
+        max-idle: 4
+        min-idle: 2
+        max-wait: -1ms
+    connect-timeout: 10000
+
+  # ============================================
+  # Cache Configuration
+  # ============================================
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000  # 10 minutos em millisegundos
+
+  # ============================================
+  # Flyway Configuration
+  # ============================================
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    out-of-order: ${FLYWAY_OUT_OF_ORDER:false}
+
+  # ============================================
+  # Security Configuration
+  # ============================================
+  security:
+    user:
+      name: admin
+      password: admin123
+    jwt:
+      secret: ${JWT_SECRET:sua_chave_secreta_jwt_muito_segura_aqui_com_minimo_32_caracteres}
+      expiration: ${JWT_EXPIRATION:86400000}
+
+  # ============================================
+  # Jackson Configuration
+  # ============================================
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: false
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: America/Sao_Paulo
+    default-property-inclusion: non_null
+
+  # ============================================
+  # MVC Configuration
+  # ============================================
+  mvc:
+    throw-exception-if-no-handler-found: true
+    dispatch-options-request: true
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    format:
+      date: yyyy-MM-dd
+      date-time: yyyy-MM-dd'T'HH:mm:ss
+      time: HH:mm:ss
+
+  # ============================================
+  # CORS Configuration
+  # ============================================
+  web:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200}
+      allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS}
+      allowed-headers: ${CORS_ALLOWED_HEADERS:Content-Type,Authorization}
+      allow-credentials: true
+      max-age: 3600
+
+# ============================================
+# Logging Configuration
+# ============================================
+logging:
+  level:
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    com.destinodev: ${LOGGING_LEVEL_COM_DESTINODEV:DEBUG}
+    org.springframework: ${LOGGING_LEVEL_ORG_SPRINGFRAMEWORK:INFO}
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: ${LOGGING_PATTERN_CONSOLE:%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n}
+    file: ${LOGGING_PATTERN_FILE:%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n}
+  file:
+    name: logs/ecommerce-api.log
+    max-size: 10MB
+    max-history: 10
+
+# ============================================
+# Actuator Configuration
+# ============================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:health,metrics,prometheus,info}
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: ${MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS:always}
+      show-components: always
+      probes:
+        enabled: true
+    metrics:
+      enabled: true
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 1GB
+  metrics:
+    enable:
+      jvm: true
+      process: true
+      logback: true
+      hikaricp: true
+    export:
+      cloudwatch:
+        enabled: ${MANAGEMENT_METRICS_EXPORT_CLOUDWATCH_ENABLED:false}
+        namespace: ${CLOUDWATCH_NAMESPACE:ecommerce}
+        batch-size: ${CLOUDWATCH_BATCH_SIZE:20}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# ============================================
+# Application Configuration
+# ============================================
+app:
+  name: ${APP_NAME:ecommerce-api}
+  version: ${APP_VERSION:1.0.0}
+  profile: ${APP_PROFILE:dev}
+
+# ============================================
+# AWS Configuration
+# ============================================
+aws:
+  region: ${AWS_REGION:us-east-1}
+  sqs:
+    endpoint-override: ${SQS_ENDPOINT:}
+    queue-order-events: ${SQS_QUEUE_ORDER_EVENTS:order-events}
+    queue-payment-events: ${SQS_QUEUE_PAYMENT_EVENTS:payment-events}
+    queue-notification-events: ${SQS_QUEUE_NOTIFICATION_EVENTS:notification-events}
+    visibility-timeout: ${SQS_VISIBILITY_TIMEOUT:300}
+    message-retention: ${SQS_MESSAGE_RETENTION:86400}
+    wait-time: ${SQS_WAIT_TIME:20}
+  s3:
+    endpoint-override: ${S3_ENDPOINT:}
+    bucket-products: ${S3_BUCKET_PRODUCTS:ecommerce-products}
+    bucket-invoices: ${S3_BUCKET_INVOICES:ecommerce-invoices}
+    region: ${S3_REGION:us-east-1}
+    force-path-style: ${S3_FORCE_PATH_STYLE:false}
+  sns:
+    endpoint-override: ${SNS_ENDPOINT:}
+    topic-order-created: ${SNS_TOPIC_ORDER_CREATED:}
+    topic-payment-processed: ${SNS_TOPIC_PAYMENT_PROCESSED:}
+  cloudwatch:
+    namespace: ${CLOUDWATCH_NAMESPACE:ecommerce}
+    enabled: ${CLOUDWATCH_ENABLED:true}
+
+# ============================================
+# Resilience4j Configuration
+# ============================================
+resilience4j:
+  circuitbreaker:
+    enabled: ${RESILIENCE4J_CIRCUIT_BREAKER_ENABLED:true}
+    configs:
+      default:
+        registerHealthIndicator: true
+        failureRateThreshold: ${RESILIENCE4J_CIRCUIT_BREAKER_FAILURE_RATE_THRESHOLD:50}
+        slowCallRateThreshold: 100
+        slowCallDurationThreshold: 2000
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: ${RESILIENCE4J_CIRCUIT_BREAKER_WAIT_DURATION_IN_OPEN_STATE:60000}
+    instances:
+      s3Service:
+        baseConfig: default
+      sqsService:
+        baseConfig: default
+      snsService:
+        baseConfig: default
+  retry:
+    enabled: ${RESILIENCE4J_RETRY_ENABLED:true}
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 100
+        retryExceptions:
+          - java.io.IOException
+          - java.net.SocketTimeoutException
+    instances:
+      s3Service:
+        baseConfig: default
+      sqsService:
+        baseConfig: default
+  timelimiter:
+    enabled: true
+    configs:
+      default:
+        cancelRunningFuture: false
+        timeoutDuration: 2000
+
+# ============================================
+# Springdoc OpenAPI (Swagger) Configuration
+# ============================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:true}
+    path: /swagger-ui.html
+    url: /v3/api-docs
+    use-root-path: true
+    doc-expansion: list
+  show-actuator: true
